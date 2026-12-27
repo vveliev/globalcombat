@@ -15,6 +15,10 @@ Install the matching pre-push hook locally with `git config core.hooksPath .gith
 failure arrives before the round trip. Names of private infrastructure repos and the secrets
 manager stay out of docs too — say "the fleet's port registry" or "the secrets manager".
 
+Production deployment config (server and proxy setup, hostnames, env templates, runbooks) goes in
+the maintainer's private deployment repository, never here. The release Dockerfiles stay, since
+they only build the app.
+
 ## Project guidelines
 
 - Use `mix precommit` alias when you are done with all changes and fix any pending issues

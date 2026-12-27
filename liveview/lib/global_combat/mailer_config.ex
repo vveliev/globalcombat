@@ -1,7 +1,7 @@
 defmodule GlobalCombat.MailerConfig do
   @moduledoc """
-  Decides the production `GlobalCombat.Mailer` configuration from the environment
-  (docs/launch.md §2.3). Pulled out of `config/runtime.exs` so the decision is a plain function
+  Decides the production `GlobalCombat.Mailer` configuration from the environment.
+  Pulled out of `config/runtime.exs` so the decision is a plain function
   with tests, rather than logic that only ever runs at release boot.
 
   Mailgun when `MAILGUN_API_KEY` is set (`MAILGUN_DOMAIN` is then required); otherwise the
@@ -41,15 +41,13 @@ defmodule GlobalCombat.MailerConfig do
           from: @legacy_sender,
           warning:
             "MAILGUN_API_KEY is not set: GlobalCombat.Mailer is using Swoosh.Adapters.Logger, so " <>
-              "password-reset and notification email will be logged but NOT delivered " <>
-              "(docs/launch.md §2.3)."
+              "password-reset and notification email will be logged but NOT delivered."
         }
 
       api_key ->
         domain =
           Map.get(env, "MAILGUN_DOMAIN") ||
-            raise ArgumentError,
-                  "MAILGUN_DOMAIN is required when MAILGUN_API_KEY is set (docs/launch.md §2.3)"
+            raise ArgumentError, "MAILGUN_DOMAIN is required when MAILGUN_API_KEY is set"
 
         %{
           mailer: [adapter: Swoosh.Adapters.Mailgun, api_key: api_key, domain: domain],

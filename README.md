@@ -53,7 +53,8 @@ This repository is public. CI refuses pushes and PRs that add internal tracker i
 non-public email addresses, or internal hostnames and host paths (see `scripts/check-internal-refs.mjs`);
 enable the same check locally with `git config core.hooksPath .githooks`. Keep private
 infrastructure out of docs too: say "the fleet's port registry" or "the secrets manager"
-rather than naming the repo or the product.
+rather than naming the repo or the product. Production deployment config (server and proxy
+setup, hostnames, env templates, runbooks) is kept in a separate private repository.
 
 Run the test suite inside the web container:
 

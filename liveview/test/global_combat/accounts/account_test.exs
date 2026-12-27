@@ -19,7 +19,7 @@ defmodule GlobalCombat.Accounts.AccountTest do
 
   This also could not be checked against the live production site by request/response
   comparison — globalcombat.com no longer serves the game (parked domain, confirmed
-  2026-08-29, see `docs/launch.md`) — so "matches the current site" is verified against the legacy
+  2026-08-29) — so "matches the current site" is verified against the legacy
   source (`Web/Models/Account.cs`), not a live HTTP round trip.
   """
 
