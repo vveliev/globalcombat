@@ -15,8 +15,8 @@ defmodule GlobalCombatWeb.Plugs.ForwardedClientIp do
 
   This relies on Phoenix's port never being published straight to the internet:
   Docker's port forwarding makes every client look like the private bridge gateway,
-  which this plug would then trust. In `docker-compose.prod.yml` the app publishes no
-  ports, so only the proxy can reach it.
+  which this plug would then trust. Run it with
+  no published ports, so only the proxy can reach it.
   """
 
   @behaviour Plug

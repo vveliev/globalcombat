@@ -3,7 +3,7 @@ defmodule GlobalCombat.MailerConfigTest do
 
   alias GlobalCombat.MailerConfig
 
-  describe "from_env/1 (docs/launch.md §2.3)" do
+  describe "from_env/1" do
     test "with no MAILGUN_API_KEY it falls back to the log-only adapter and warns" do
       decision = MailerConfig.from_env(%{})
 
