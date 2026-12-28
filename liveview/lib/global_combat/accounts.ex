@@ -75,6 +75,11 @@ defmodule GlobalCombat.Accounts do
       %Account{disabled_by: disabled_by} when not is_nil(disabled_by) ->
         {:error, :disabled}
 
+      # The reserved system seat is never a login, whatever its password column holds.
+      %Account{id: @computer_account_id} ->
+        Password.hash_password(password)
+        {:error, :not_found}
+
       %Account{} = account ->
         case verify_and_maybe_rehash(account, password) do
           {:ok, account} -> {:ok, account}
@@ -88,15 +93,21 @@ defmodule GlobalCombat.Accounts do
   end
 
   defp verify_and_maybe_rehash(%Account{password: stored} = account, password) do
+    case password_match(stored, password) do
+      :modern -> {:ok, account}
+      :legacy -> account |> Account.password_changeset(password) |> Repo.update()
+      :none -> :error
+    end
+  end
+
+  # ADR-0002's three-way match. The plaintext branch only applies to a stored value that is
+  # not hash-shaped, so a leaked hash typed back in as the password never matches itself.
+  defp password_match(stored, password) do
     cond do
-      Password.verify_password(password, stored) ->
-        {:ok, account}
-
-      stored == password or Password.legacy_hash_matches?(password, stored) ->
-        account |> Account.password_changeset(password) |> Repo.update()
-
-      true ->
-        :error
+      Password.verify_password(password, stored) -> :modern
+      Password.legacy_hash_matches?(password, stored) -> :legacy
+      stored == password and not Password.hash_shaped?(stored) -> :legacy
+      true -> :none
     end
   end
 
@@ -146,6 +157,9 @@ defmodule GlobalCombat.Accounts do
   """
   def request_password_reset(login) when is_binary(login) do
     case get_account_by_login(login) do
+      %Account{id: @computer_account_id} ->
+        :error
+
       %Account{disabled_by: nil} = account ->
         token = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
 
@@ -218,12 +232,7 @@ defmodule GlobalCombat.Accounts do
   `new_password`.
   """
   def change_password(%Account{} = account, old_password, new_password) do
-    matches? =
-      Password.verify_password(old_password, account.password) or
-        account.password == old_password or
-        Password.legacy_hash_matches?(old_password, account.password)
-
-    if matches? do
+    if password_match(account.password, old_password) != :none do
       account
       |> Account.password_changeset(new_password)
       |> Repo.update()

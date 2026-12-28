@@ -193,7 +193,15 @@ defmodule GlobalCombatWeb.GameLive do
   def handle_event("join", _params, socket) do
     case require_account(socket) do
       {:ok, account} ->
-        Games.join(socket.assigns.game_id, account.id, account.name)
+        socket =
+          case Games.join(socket.assigns.game_id, account.id, account.name) do
+            {:error, :tourney_game} ->
+              put_flash(socket, :error, "Seats in tournament games are filled by the bracket.")
+
+            _ ->
+              socket
+          end
+
         {:noreply, refresh_view(socket)}
 
       :error ->

@@ -53,5 +53,22 @@ defmodule GlobalCombat.Accounts.PasswordTest do
     test "rejects an empty stored value" do
       refute Password.legacy_hash_matches?("hunter22", "")
     end
+
+    test "rejects a short stored value that merely prefixes the hash" do
+      prefix = Password.legacy_hash("hunter22") |> String.slice(0, 3)
+      refute Password.legacy_hash_matches?("hunter22", prefix)
+    end
+  end
+
+  describe "hash_shaped?/1" do
+    test "recognises PBKDF2 and truncated legacy hashes" do
+      assert Password.hash_shaped?(Password.hash_password("hunter22"))
+      assert Password.hash_shaped?(Password.legacy_hash("hunter22") |> String.slice(0, 30))
+    end
+
+    test "treats ordinary plaintext passwords as plaintext" do
+      refute Password.hash_shaped?("plaintextpw")
+      refute Password.hash_shaped?("!reserved-system-account-not-a-real-login!")
+    end
   end
 end

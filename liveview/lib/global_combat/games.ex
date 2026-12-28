@@ -18,6 +18,7 @@ defmodule GlobalCombat.Games do
   alias GlobalCombat.Accounts.Account
   alias GlobalCombat.Games.{Game, GamePlayer, GameSummary}
   alias GlobalCombat.Repo
+  alias GlobalCombat.Tourneys.TourneyGame
 
   @doc """
   Port of `GameServer.SaveNewGame` for a freshly-created game (insert only, no blob to save).
@@ -169,10 +170,14 @@ defmodule GlobalCombat.Games do
   (`GlobalCombat.Games.Server`), so a `:new` row still at `nil` is either mid-creation or an
   orphan from before lobbies were persisted at all — nothing can rehydrate it, so listing it
   would advertise a game that 404s on click and renders as "0/ players".
+
+  Tourney bracket games are excluded too: their seats are filled by the bracket, not by
+  whoever joins (`GlobalCombat.Games.Server` refuses such a join).
   """
   def list_new_games do
     from(g in Game,
       where: g.status == :new and g.private == false and not is_nil(g.serialized),
+      where: g.id not in subquery(from(tg in TourneyGame, select: tg.game_id)),
       order_by: [desc: g.id]
     )
     |> Repo.all()

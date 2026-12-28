@@ -74,6 +74,10 @@ defmodule GlobalCombat.Games.Live do
   @doc "Port of `GameController.Join` + `Game.Join`/`GameServer.PlayerJoined`."
   def join(game_id, account_id, name), do: with_game(game_id, &Server.join(&1, account_id, name))
 
+  @doc "Bracket seeding's join: the only way into a tourney game's lobby (`join/3` refuses it)."
+  def seat_tourney_player(game_id, account_id, name),
+    do: with_game(game_id, &Server.seat_tourney_player(&1, account_id, name))
+
   @doc "Port of `GameController.Invite` + `Game.Invites`/`GameServer.PlayerInvited`."
   def invite(game_id, account_id, login),
     do: with_game(game_id, &Server.invite(&1, account_id, login))
