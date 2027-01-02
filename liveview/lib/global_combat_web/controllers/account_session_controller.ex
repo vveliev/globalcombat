@@ -54,7 +54,7 @@ defmodule GlobalCombatWeb.AccountSessionController do
 
   defp error_message(:not_found), do: "Unknown login name or email address."
   defp error_message(:disabled), do: "That account has been permanently disabled."
-  defp error_message(:bad_password), do: "Bad Password"
+  defp error_message(:bad_password), do: "Login name or password is incorrect."
   defp error_message(:rate_limited), do: "Too many failed attempts. Try again in a few minutes."
 
   defp remote_ip(conn) do

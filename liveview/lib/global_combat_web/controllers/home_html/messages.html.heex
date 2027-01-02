@@ -11,9 +11,10 @@
         <Table.tr :for={m <- @messages}>
           <Table.td class="whitespace-nowrap align-top">
             <%= if m.from_id == @viewer_id do %>
-              To <a href={~p"/Player-Info-#{m.to_id}"} class="hover:underline">{m.to_name}</a>
+              To
+              <a href={~p"/Player-Info-#{m.to_id}"} class="text-primary hover:underline">{m.to_name}</a>
             <% else %>
-              <a href={~p"/Player-Info-#{m.from_id}"} class="hover:underline">{m.from_name}</a>
+              <a href={~p"/Player-Info-#{m.from_id}"} class="text-primary hover:underline">{m.from_name}</a>
             <% end %>
           </Table.td>
           <Table.td>

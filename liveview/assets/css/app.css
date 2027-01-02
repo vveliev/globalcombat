@@ -139,6 +139,40 @@
 
 /* This file is for your main application CSS */
 
+/* Game Manual: `priv/game_manual.html` is the legacy manual verbatim (h2/h3/p/table/img,
+   no classes), so its typography is styled from the wrapper. The `prose` classes this
+   replaced did nothing — the typography plugin isn't installed. */
+.manual {
+  max-width: 70ch;
+}
+
+.manual h2 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--heading-3);
+}
+
+.manual h3 {
+  margin-top: var(--space-6);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.manual p,
+.manual table,
+.manual img {
+  margin-top: var(--space-3);
+}
+
+.manual table {
+  border-collapse: collapse;
+}
+
+.manual td {
+  border: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-2);
+}
+
 /* Floating chat windows — modernized replacement for Global.js's jQuery
    `.chatbox` styling; class names kept short and semantic rather than mirroring the
    legacy `cb_default`/`header_bg_default` names verbatim. */

@@ -1,10 +1,10 @@
 <.site_chrome current_account={@current_account} current_path={assigns[:current_path]}>
   <div class="mx-auto w-full max-w-md py-[var(--space-6)] sm:py-[var(--space-8)] flex flex-col gap-[var(--space-5)]">
-    <header class="flex flex-col gap-[var(--space-2)]">
-      <Kicker.kicker>Account</Kicker.kicker>
-      <h1 class="heading-3">Account Settings</h1>
-      <p class="text-sm text-text-muted">Signed in as {@current_account.name}.</p>
-    </header>
+    <.page_header
+      title="Account Settings"
+      kicker="Account"
+      lede={"Signed in as #{@current_account.name}."}
+    />
 
     <Card.card>
       <:header>Change password</:header>

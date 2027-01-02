@@ -28,7 +28,11 @@
       name="open-chat-windows"
       content={GlobalCombatWeb.Layouts.open_chat_windows_json(assigns[:open_chat_windows])}
     />
-    <.live_title default="GlobalCombat" suffix=" · Phoenix Framework" phx-no-format>{assigns[:page_title]}</.live_title>
+    <.live_title
+      default="Global Combat"
+      suffix={page_title(assigns) && " · Global Combat"}
+      phx-no-format
+    >{page_title(assigns)}</.live_title>
     <%!-- AGENTS.md forbids external script/link hrefs in layouts (vendor deps
          must go through app.js/app.css); a preconnect resource hint carries
          no payload, so it's a reasonable exception — design-boutique's brand

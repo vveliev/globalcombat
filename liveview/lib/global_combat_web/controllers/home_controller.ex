@@ -127,6 +127,7 @@ defmodule GlobalCombatWeb.HomeController do
       end
 
     render(conn, :player_info,
+      page_title: "Player Info: #{account.name}",
       account: account,
       viewer: viewer,
       games: games,

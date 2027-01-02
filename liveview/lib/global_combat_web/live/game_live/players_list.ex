@@ -57,7 +57,10 @@ defmodule GlobalCombatWeb.GameLive.PlayersList do
             {p.armies} ({p.areas})
           </span>
           <span :if={p.eliminated} class="text-text-muted">{ordinal(p.place)}</span>
-          <StatusPill.status_pill :if={!p.eliminated} tone={if p.done, do: "done", else: "waiting"}>
+          <StatusPill.status_pill
+            :if={!p.eliminated and @status != :lobby}
+            tone={if p.done, do: "done", else: "waiting"}
+          >
             {if p.done, do: "Done", else: "Thinking"}
           </StatusPill.status_pill>
           <Button.button

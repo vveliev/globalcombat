@@ -31,9 +31,9 @@ defmodule GlobalCombatWeb.TourneyControllerTest do
     assert html_response(conn, 200) =~ "Round 1"
   end
 
-  test "GET /Create-Tournament redirects anonymous visitors", %{conn: conn} do
+  test "GET /Create-Tournament is a 404 page for non-admins", %{conn: conn} do
     conn = get(conn, "/Create-Tournament")
-    assert redirected_to(conn) == "/"
+    assert html_response(conn, 404) =~ "Page not found"
   end
 
   test "GET /Create-Tournament renders the form for an admin", %{conn: conn} do

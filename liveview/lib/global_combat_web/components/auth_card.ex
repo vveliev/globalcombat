@@ -1,9 +1,9 @@
 defmodule GlobalCombatWeb.Components.AuthCard do
   @moduledoc """
   Shared frame for the account entry screens (Log On, Register, Lost Password): the site
-  chrome (without its sr-only `page_title` heading — the card carries the visible `<h1>`),
+  chrome (without its sr-only `page_title` heading — `page_header` carries the visible `<h1>`),
   so a visitor keeps the header and nav instead of landing on a bare form, around one
-  centered card with a kicker, heading, optional lede, the form, and a footer for the
+  centered column: the shared page header, then a card with the form and a footer for the
   "switch to the other screen" link.
 
   Pass `flash` and an `:info` entry renders above the card: the chrome itself shows no
@@ -12,9 +12,9 @@ defmodule GlobalCombatWeb.Components.AuthCard do
   """
   use Phoenix.Component
 
-  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1]
+  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1, page_header: 1]
   import GlobalCombatWeb.Components.InlineMessage, only: [inline_message: 1]
-  alias GlobalCombatWeb.Components.Boutique.{Card, Kicker}
+  alias GlobalCombatWeb.Components.Boutique.Card
 
   attr :title, :string, required: true
   attr :kicker, :string, required: true
@@ -39,15 +39,9 @@ defmodule GlobalCombatWeb.Components.AuthCard do
         <.inline_message :if={@info_flash} id="flash-info" intent="info">
           {@info_flash}
         </.inline_message>
+        <.page_header title={@title} kicker={@kicker} lede={@lede} />
         <Card.card>
           <div class="flex flex-col gap-[var(--space-5)]">
-            <header class="flex flex-col gap-[var(--space-2)]">
-              <Kicker.kicker>{@kicker}</Kicker.kicker>
-              <h1 class="font-heading text-2xl font-[var(--font-heading-weight)] leading-[var(--leading-tight)]">
-                {@title}
-              </h1>
-              <p :if={@lede} class="text-sm text-text-muted">{@lede}</p>
-            </header>
             {render_slot(@inner_block)}
           </div>
           <:footer :if={@footer != []}>

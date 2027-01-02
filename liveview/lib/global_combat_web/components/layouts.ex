@@ -139,6 +139,39 @@ defmodule GlobalCombatWeb.Layouts do
     |> Jason.encode!()
   end
 
+  # Browser-tab titles for controller pages, keyed by view and template so the root layout
+  # needs no per-action `page_title` assign. LiveViews and pages with a dynamic title
+  # (Player Info, a tournament) assign `:page_title` themselves, which wins.
+  @page_titles %{
+    {GlobalCombatWeb.HomeHTML, "index.html"} => "Home",
+    {GlobalCombatWeb.HomeHTML, "game_manual.html"} => "Game Manual",
+    {GlobalCombatWeb.HomeHTML, "messages.html"} => "Messages",
+    {GlobalCombatWeb.HomeHTML, "stats.html"} => "Site Stats",
+    {GlobalCombatWeb.HomeHTML, "ip_addresses.html"} => "IP Address Login History",
+    {GlobalCombatWeb.HomeHTML, "opt_out.html"} => "Email Opt Out",
+    {GlobalCombatWeb.AccountSessionHTML, "new.html"} => "Log On",
+    {GlobalCombatWeb.AccountRegistrationHTML, "new.html"} => "Register",
+    {GlobalCombatWeb.AccountResetPasswordHTML, "new.html"} => "Lost Password",
+    {GlobalCombatWeb.AccountResetPasswordHTML, "edit.html"} => "Choose a New Password",
+    {GlobalCombatWeb.AccountSettingsHTML, "edit.html"} => "Account Settings",
+    {GlobalCombatWeb.AccountContactHTML, "new.html"} => "Contact Us",
+    {GlobalCombatWeb.TourneyHTML, "new.html"} => "Create a Tournament",
+    {GlobalCombatWeb.ErrorHTML, "404.html"} => "Page not found",
+    {GlobalCombatWeb.ErrorHTML, "500.html"} => "Something went wrong"
+  }
+
+  @doc "The page's browser-tab title, or nil to fall back to the bare site name."
+  def page_title(%{page_title: title}) when is_binary(title), do: title
+
+  def page_title(%{conn: %Plug.Conn{} = conn}) do
+    @page_titles[{Phoenix.Controller.view_module(conn), Phoenix.Controller.view_template(conn)}]
+  rescue
+    # Error pages can render before any view/template is set on the conn.
+    _ -> nil
+  end
+
+  def page_title(_assigns), do: nil
+
   @doc """
   Provides dark vs light theme toggle based on themes defined in app.css.
 
@@ -146,31 +179,26 @@ defmodule GlobalCombatWeb.Layouts do
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme$=light]_&]:left-1/3 [[data-theme$=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
+    <%!-- Boutique tokens, not daisyUI's base-* colors: those have no dark value under the
+         "industry-dark" theme, which left light icons on a light pill (~1.2:1). --%>
+    <div class="relative flex flex-row items-center rounded-full border border-border bg-surface-muted text-text">
+      <div class="absolute w-1/3 h-full rounded-full border border-text-muted bg-background left-0 [[data-theme$=light]_&]:left-1/3 [[data-theme$=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
 
       <button
-        class="flex p-2 cursor-pointer w-1/3"
+        :for={
+          {theme, icon, label} <- [
+            {"system", "hero-computer-desktop-micro", "Use system theme"},
+            {"light", "hero-sun-micro", "Use light theme"},
+            {"dark", "hero-moon-micro", "Use dark theme"}
+          ]
+        }
+        type="button"
+        class="relative flex size-[var(--size-touch-target)] cursor-pointer items-center justify-center"
         phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
+        data-phx-theme={theme}
+        aria-label={label}
       >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name={icon} class="size-4" />
       </button>
     </div>
     """
