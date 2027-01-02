@@ -10,8 +10,16 @@
       action={~p"/IpAddresses"}
       class="flex items-end gap-[var(--space-3)] mb-[var(--space-4)]"
     >
-      <.input type="text" name="IPAddress" label="IP Address" value={@ip_address} />
-      <Button.button type="submit">Search</Button.button>
+      <Input.input
+        type="text"
+        id="ip-address"
+        name="IPAddress"
+        label="IP Address"
+        value={@ip_address}
+      />
+      <Button.button type="submit" class="mb-[var(--space-3)] min-h-[var(--size-touch-target)]">
+        Search
+      </Button.button>
     </form>
 
     <Table.table :if={@logins}>
@@ -26,7 +34,7 @@
         <Table.tr :for={login <- @logins}>
           <Table.td>{timespan_ago(login.logged_in_at)}</Table.td>
           <Table.td>
-            <a href={~p"/Player-Info-#{login.account_id}"} class="hover:underline">
+            <a href={~p"/Player-Info-#{login.account_id}"} class="text-primary hover:underline">
               {login.account_id}
             </a>
           </Table.td>

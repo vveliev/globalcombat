@@ -12,8 +12,8 @@ defmodule GlobalCombatWeb.ErrorHTML do
   """
   use GlobalCombatWeb, :html
 
-  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1]
-  alias GlobalCombatWeb.Components.Boutique.{Button, Kicker}
+  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1, page_header: 1]
+  alias GlobalCombatWeb.Components.Boutique.Button
 
   embed_templates "error_html/*"
 
@@ -53,11 +53,7 @@ defmodule GlobalCombatWeb.ErrorHTML do
     ~H"""
     <.site_chrome current_account={@current_account} current_path={@current_path}>
       <div class="mx-auto w-full max-w-md py-[var(--space-8)] flex flex-col gap-[var(--space-6)]">
-        <header class="flex flex-col gap-[var(--space-2)]">
-          <Kicker.kicker>Error {@status}</Kicker.kicker>
-          <h1 class="heading-3">{@title}</h1>
-          <p class="text-sm text-text-muted">{@message}</p>
-        </header>
+        <.page_header title={@title} kicker={"Error #{@status}"} lede={@message} />
         <div class="flex flex-wrap gap-[var(--space-3)]">
           <Button.button href="/" class="min-h-[var(--size-touch-target)] touch-manipulation">
             Back to Home

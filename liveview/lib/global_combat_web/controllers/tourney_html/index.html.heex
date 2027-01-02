@@ -1,93 +1,102 @@
-<div class="mx-auto max-w-3xl px-4 py-10">
-  <h2 class="text-2xl font-semibold mb-4">Tournament - {@tourney.name}</h2>
-
-  <span :if={@message} class="text-error block mb-2">{@message}</span>
-
-  <table class="mb-4">
-    <tbody>
-      <tr>
-        <td class="font-semibold pr-4">Description</td>
-        <td>{@tourney.description}</td>
-      </tr>
-      <tr>
-        <td class="font-semibold pr-4">Players</td>
-        <td>{@tourney.max_players}</td>
-      </tr>
-      <tr>
-        <td class="font-semibold pr-4">Initial Game Size</td>
-        <td>{@tourney.game_size}</td>
-      </tr>
-      <tr>
-        <td class="font-semibold pr-4">Winners</td>
-        <td>{@tourney.winners} from each game</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div :if={
-    @current_account && not Tourney.started?(@tourney) && not playing?(@players, @current_account)
-  }>
-    <.post_button action={"/Tournament-#{@tourney.id}/Join"}>Join This Tournament</.post_button>
-  </div>
-
-  <h2 :if={@tourney.double_elimination} class="text-xl font-semibold mt-6 mb-2">Main Bracket</h2>
-
-  <div class="flex flex-row flex-wrap gap-4">
-    <.bracket_round
-      :for={round <- @bracket.winner_bracket}
-      round={round}
-      tourney={@tourney}
-      tourney_games={@tourney_games}
+<.site_chrome current_account={@current_account} current_path={assigns[:current_path]}>
+  <div class="flex flex-col gap-[var(--space-6)]">
+    <.page_header
+      title={@tourney.name}
+      kicker="Tournament"
+      lede={if @tourney.description not in [nil, ""], do: @tourney.description}
     />
-  </div>
 
-  <div :if={@tourney.double_elimination}>
-    <h2 class="text-xl font-semibold mt-6 mb-2">Loser Bracket</h2>
-    <div class="flex flex-row flex-wrap gap-4">
-      <.bracket_round
-        :for={round <- @bracket.loser_bracket}
-        round={round}
-        tourney={@tourney}
-        tourney_games={@tourney_games}
-      />
-    </div>
+    <.inline_message :if={@message} id="tourney-message" intent="info">
+      {@message}
+    </.inline_message>
 
-    <h2 class="text-xl font-semibold mt-6 mb-2">Final Game</h2>
-    <div class="flex flex-row flex-wrap gap-4">
-      <.bracket_round
-        round={@bracket.final_round}
-        tourney={@tourney}
-        tourney_games={@tourney_games}
-      />
-    </div>
-  </div>
+    <Card.card>
+      <:header>Details</:header>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-[var(--space-4)]">
+        <StatCard.stat_card eyebrow="Players" value={to_string(@tourney.max_players)} />
+        <StatCard.stat_card eyebrow="Initial Game Size" value={to_string(@tourney.game_size)} />
+        <StatCard.stat_card eyebrow="Winners" value={"#{@tourney.winners} from each game"} />
+      </div>
 
-  <div :if={not Tourney.started?(@tourney)}>
-    <h2 class="text-xl font-semibold mt-6 mb-2">Players Signed Up: {@current_players}</h2>
-    <div :for={account <- @players}>
-      <.link href={"/Player-Info-#{account.id}"}>{account.name}</.link>
-    </div>
-  </div>
+      <div
+        :if={@current_account && (not Tourney.started?(@tourney) or @current_account.admin)}
+        class="mt-[var(--space-5)] flex flex-wrap gap-[var(--space-3)]"
+      >
+        <%= if not Tourney.started?(@tourney) do %>
+          <.post_button
+            :if={not playing?(@players, @current_account)}
+            action={"/Tournament-#{@tourney.id}/Join"}
+          >
+            Join This Tournament
+          </.post_button>
+          <.post_button
+            :if={playing?(@players, @current_account)}
+            action={"/Tournament-#{@tourney.id}/Quit"}
+            intent="danger"
+          >
+            Quit This Tournament
+          </.post_button>
+          <.post_button
+            :if={@current_account.admin}
+            action={"/Tournament-#{@tourney.id}/Start"}
+            intent="neutral"
+          >
+            Start Tournament
+          </.post_button>
+        <% end %>
+        <.post_button
+          :if={@current_account.admin}
+          action={"/Tournament-#{@tourney.id}/Kill"}
+          intent="danger"
+        >
+          Kill Tournament
+        </.post_button>
+      </div>
+    </Card.card>
 
-  <div :if={@current_account && not Tourney.started?(@tourney)} class="mt-4">
-    <.post_button
-      :if={not playing?(@players, @current_account)}
-      action={"/Tournament-#{@tourney.id}/Join"}
-    >
-      Join This Tournament
-    </.post_button>
-    <.post_button
-      :if={playing?(@players, @current_account)}
-      action={"/Tournament-#{@tourney.id}/Quit"}
-    >
-      Quit This Tournament
-    </.post_button>
-    <div :if={@current_account.admin}>
-      <.post_button action={"/Tournament-#{@tourney.id}/Start"}>START TOURNEY</.post_button>
-    </div>
-  </div>
+    <Card.card>
+      <:header>{if @tourney.double_elimination, do: "Main Bracket", else: "Bracket"}</:header>
+      <div class="flex flex-row flex-wrap gap-[var(--space-4)]">
+        <.bracket_round
+          :for={round <- @bracket.winner_bracket}
+          round={round}
+          tourney={@tourney}
+          tourney_games={@tourney_games}
+        />
+      </div>
+    </Card.card>
 
-  <div :if={@current_account && @current_account.admin} class="mt-4">
-    <.post_button action={"/Tournament-#{@tourney.id}/Kill"}>KILL TOURNEY</.post_button>
+    <Card.card :if={@tourney.double_elimination}>
+      <:header>Loser Bracket</:header>
+      <div class="flex flex-row flex-wrap gap-[var(--space-4)]">
+        <.bracket_round
+          :for={round <- @bracket.loser_bracket}
+          round={round}
+          tourney={@tourney}
+          tourney_games={@tourney_games}
+        />
+      </div>
+    </Card.card>
+
+    <Card.card :if={@tourney.double_elimination}>
+      <:header>Final Game</:header>
+      <div class="flex flex-row flex-wrap gap-[var(--space-4)]">
+        <.bracket_round
+          round={@bracket.final_round}
+          tourney={@tourney}
+          tourney_games={@tourney_games}
+        />
+      </div>
+    </Card.card>
+
+    <Card.card :if={not Tourney.started?(@tourney)}>
+      <:header>Players Signed Up: {@current_players}</:header>
+      <p :if={@players == []} class="text-text-muted">Nobody yet.</p>
+      <div :for={account <- @players} class="py-[var(--space-1)]">
+        <.link href={"/Player-Info-#{account.id}"} class="text-primary hover:underline">
+          {account.name}
+        </.link>
+      </div>
+    </Card.card>
   </div>
-</div>
+</.site_chrome>

@@ -3,7 +3,11 @@ defmodule GlobalCombatWeb.TourneyHTML do
 
   use GlobalCombatWeb, :html
 
+  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1, page_header: 1]
+  import GlobalCombatWeb.Components.InlineMessage, only: [inline_message: 1]
+
   alias GlobalCombat.Tourneys.Tourney
+  alias GlobalCombatWeb.Components.Boutique.{Button, Card, Input, StatCard}
 
   embed_templates "tourney_html/*"
 
@@ -11,17 +15,18 @@ defmodule GlobalCombatWeb.TourneyHTML do
   def playing?(_players, nil), do: false
   def playing?(players, account), do: Enum.any?(players, &(&1.id == account.id))
 
-  @doc "A CSRF-protected POST button styled as a link, for the state-changing tourney actions."
+  @doc "A CSRF-protected POST button for the state-changing tourney actions."
   attr :action, :string, required: true
+  attr :intent, :string, default: "primary"
   slot :inner_block, required: true
 
   def post_button(assigns) do
     ~H"""
-    <form method="post" action={@action} class="inline">
+    <form method="post" action={@action}>
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-      <button type="submit" class="text-primary underline cursor-pointer">
+      <Button.button type="submit" intent={@intent}>
         {render_slot(@inner_block)}
-      </button>
+      </Button.button>
     </form>
     """
   end
@@ -70,7 +75,9 @@ defmodule GlobalCombatWeb.TourneyHTML do
 
     ~H"""
     <div :if={@tourney_game}>
-      <.link href={"/Game-#{@tourney_game.game_id}"}>Game {@game_number}</.link>
+      <.link href={"/Game-#{@tourney_game.game_id}"} class="text-primary hover:underline">
+        Game {@game_number}
+      </.link>
       <br />
       <span :for={player <- @tourney_game.game.game_players}>
         &nbsp; {player_account(player).name}<br />

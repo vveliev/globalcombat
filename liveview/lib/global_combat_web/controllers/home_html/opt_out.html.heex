@@ -14,7 +14,7 @@
         <Button.button type="submit" class="self-start">Confirm</Button.button>
       </form>
     <% else %>
-      <p class="text-danger">{@error_message}</p>
+      <.inline_message id="opt-out-error" intent="danger">{@error_message}</.inline_message>
     <% end %>
   </Card.card>
 </.site_chrome>

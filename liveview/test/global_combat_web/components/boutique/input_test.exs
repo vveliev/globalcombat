@@ -16,7 +16,7 @@ defmodule GlobalCombatWeb.Components.Boutique.InputTest do
 
     assert html =~ ~s(id="email")
     assert html =~ "Email"
-    assert html =~ "border-border"
+    assert html =~ "border-text-muted"
     assert html =~ "bg-surface"
   end
 

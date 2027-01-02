@@ -7,7 +7,7 @@
     <%= if @current_account do %>
       <Card.card>
         <:header>
-          <a href={~p"/Player-Info-#{@current_account.id}"} class="hover:underline">
+          <a href={~p"/Player-Info-#{@current_account.id}"} class="text-primary hover:underline">
             {@current_account.name}
           </a>
         </:header>
@@ -28,7 +28,10 @@
         <p :if={@player_games == []} class="text-text-muted">None... Afraid?</p>
         <.game_row :for={game <- @player_games} game={game} />
         <p class="mt-[var(--space-3)]">
-          <a href={~p"/Player-Info-#{@current_account.id}?AllGames=1"} class="hover:underline">
+          <a
+            href={~p"/Player-Info-#{@current_account.id}?AllGames=1"}
+            class="text-primary hover:underline"
+          >
             View All Your Games
           </a>
         </p>
@@ -42,7 +45,8 @@
       <Card.card :if={@recent_tourneys != []}>
         <:header>Your Recent Tourneys</:header>
         <div :for={t <- @recent_tourneys} class="py-[var(--space-1)]">
-          <a href={~p"/Tournament-#{t.id}"} class="hover:underline">{t.name}</a> — {t.status}
+          <a href={~p"/Tournament-#{t.id}"} class="text-primary hover:underline">{t.name}</a>
+          — {t.status}
         </div>
       </Card.card>
     <% else %>
@@ -64,11 +68,21 @@
             must sometimes forge alliances in order to survive, fighting not just to win, but
             for your honor...
           </p>
-          <p>
-            <a href={~p"/account/log-on"} class="hover:underline">Log On</a>
-            or <a href={~p"/account/register"} class="hover:underline">create an account</a>
-            to get started.
-          </p>
+          <div class="flex flex-wrap gap-[var(--space-3)]">
+            <Button.button
+              href={~p"/account/register"}
+              class="min-h-[var(--size-touch-target)] touch-manipulation"
+            >
+              Create an Account
+            </Button.button>
+            <Button.button
+              href={~p"/account/log-on"}
+              intent="neutral"
+              class="min-h-[var(--size-touch-target)] touch-manipulation"
+            >
+              Log On
+            </Button.button>
+          </div>
           <a href={~p"/images/screenshot_full.png"}>
             <img
               src={~p"/images/screenshot_thumb.png"}
@@ -92,17 +106,18 @@
           </p>
           <.game_row :for={game <- @new_games} game={game} />
           <p class="mt-[var(--space-3)]">
-            <a href={~p"/Create-Game"} class="hover:underline">Create a New Game</a>
+            <a href={~p"/Create-Game"} class="text-primary hover:underline">Create a New Game</a>
           </p>
         </div>
         <div>
           <h3 class="font-semibold mb-[var(--space-2)]">Tournaments to Join</h3>
           <p :if={@open_tourneys == []} class="text-text-muted">No open tournaments.</p>
           <div :for={t <- @open_tourneys} class="py-[var(--space-1)]">
-            <a href={~p"/Tournament-#{t.id}"} class="hover:underline">{t.name}</a> — {t.status}
+            <a href={~p"/Tournament-#{t.id}"} class="text-primary hover:underline">{t.name}</a>
+            — {t.status}
           </div>
           <p :if={@current_account && @current_account.admin} class="mt-[var(--space-3)]">
-            <a href={~p"/Create-Tournament"} class="hover:underline">Create a Tournament</a>
+            <a href={~p"/Create-Tournament"} class="text-primary hover:underline">Create a Tournament</a>
           </p>
         </div>
       </div>
@@ -121,7 +136,7 @@
     </Card.card>
 
     <p :if={@current_account && @current_account.admin}>
-      <a href={~p"/Stats"} class="hover:underline">Site Stats</a>
+      <a href={~p"/Stats"} class="text-primary hover:underline">Site Stats</a>
     </p>
   </div>
 </.site_chrome>

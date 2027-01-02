@@ -18,17 +18,19 @@ defmodule GlobalCombatWeb.GameCreateLive do
 
   use GlobalCombatWeb, :live_view
 
-  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1]
+  import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1, page_header: 1]
 
   alias GlobalCombat.Accounts
   alias GlobalCombat.Games.Live, as: Games
-  alias GlobalCombatWeb.Components.Boutique.Button
+  import GlobalCombatWeb.Components.InlineMessage, only: [inline_message: 1]
+  alias GlobalCombatWeb.Components.Boutique.{Button, Card, Input}
 
   @impl true
   def mount(_params, _session, socket) do
     if socket.assigns.current_account do
       {:ok,
        assign(socket,
+         page_title: "New Game",
          map_name: "original",
          max_players: 6,
          is_fogged: false,
@@ -108,77 +110,93 @@ defmodule GlobalCombatWeb.GameCreateLive do
   def render(assigns) do
     ~H"""
     <.site_chrome current_account={@current_account} current_path={assigns[:current_path]}>
-      <div class="mx-auto max-w-2xl p-[var(--space-4)]">
-        <h1 class="text-lg font-semibold mb-[var(--space-4)]">Create a New Game</h1>
+      <div class="mx-auto w-full max-w-md py-[var(--space-6)] sm:py-[var(--space-8)] flex flex-col gap-[var(--space-5)]">
+        <.page_header title="Create a New Game" kicker="New game" />
 
-        <p :if={assigns[:error]} role="alert" class="mb-[var(--space-4)] text-sm text-danger">
-          {@error}
-        </p>
+        <Card.card>
+          <div class="flex flex-col gap-[var(--space-5)]">
+            <.inline_message :if={assigns[:error]} id="create-error" intent="danger">
+              {@error}
+            </.inline_message>
 
-        <form phx-submit="create" class="flex flex-col gap-[var(--space-4)]">
-          <label class="flex items-center gap-[var(--space-2)]">
-            <input type="checkbox" name="is_training" value="true" /> Training Mode
-          </label>
+            <form id="create-game" phx-submit="create" class="flex flex-col gap-[var(--space-4)]">
+              <Input.input type="checkbox" id="is_training" name="is_training" label="Training Mode" />
+              <Input.input
+                type="select"
+                id="max_players"
+                name="max_players"
+                label="Max Number of Players"
+                options={2..8}
+                value={6}
+              />
+              <Input.input
+                type="select"
+                id="map_name"
+                name="map_name"
+                label="Map"
+                options={[{"World War I Era", "original"}, {"Battle of the Elements", "elements"}]}
+                value="original"
+              />
+              <Input.input
+                type="select"
+                id="turn_length_minutes"
+                name="turn_length_minutes"
+                label="Turn Timeout Length"
+                options={[
+                  {"1 Minute", 1},
+                  {"2 Minutes", 2},
+                  {"5 Minutes", 5},
+                  {"1 Hour", 60},
+                  {"1 Day", 1440},
+                  {"3 Days", 4320}
+                ]}
+                value={1440}
+                aria-describedby="turn-length-hint"
+              />
+              <p id="turn-length-hint" class="-mt-[var(--space-3)] text-xs text-text-muted">
+                When the force turn becomes available. Please force turn sparingly.
+              </p>
+              <Input.input type="checkbox" id="is_fogged" name="is_fogged" label="Fog of War" />
+              <Input.input
+                type="select"
+                id="minimum_armies"
+                name="minimum_armies"
+                label="Minimum Army Bonus"
+                options={0..5}
+                value={3}
+                aria-describedby="minimum-armies-hint"
+              />
+              <p id="minimum-armies-hint" class="-mt-[var(--space-3)] text-xs text-text-muted">
+                Minimum number of new armies given each turn.
+              </p>
+              <Input.input
+                type="checkbox"
+                id="reverse_attack_order"
+                name="reverse_attack_order"
+                label="Reverse Attack Order"
+              />
+              <Input.input
+                type="checkbox"
+                id="is_non_random"
+                name="is_non_random"
+                label="Non-Random Attacks"
+              />
+              <Input.input
+                type="checkbox"
+                id="is_private"
+                name="is_private"
+                label="Private Invite Only"
+              />
 
-          <label class="flex flex-col gap-[var(--space-1)]">
-            Max Number of Players
-            <select name="max_players" class="border border-border rounded px-[var(--space-2)]">
-              <option :for={n <- 2..8} value={n} selected={n == 6}>{n}</option>
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-[var(--space-1)]">
-            Map
-            <select name="map_name" class="border border-border rounded px-[var(--space-2)]">
-              <option value="original">World War I Era</option>
-              <option value="elements">Battle of the Elements</option>
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-[var(--space-1)]">
-            Turn Timeout Length
-            <select
-              name="turn_length_minutes"
-              class="border border-border rounded px-[var(--space-2)]"
-            >
-              <option value="1">1 Minute</option>
-              <option value="2">2 Minute</option>
-              <option value="5">5 Minute</option>
-              <option value="60">1 Hour</option>
-              <option value="1440" selected>1 Day</option>
-              <option value="4320">3 Day</option>
-            </select>
-            <span class="text-sm text-text-muted">
-              When the force turn becomes available. Please force turn sparingly.
-            </span>
-          </label>
-
-          <label class="flex items-center gap-[var(--space-2)]">
-            <input type="checkbox" name="is_fogged" value="true" /> Fog of War
-          </label>
-
-          <label class="flex flex-col gap-[var(--space-1)]">
-            Minimum Army Bonus
-            <select name="minimum_armies" class="border border-border rounded px-[var(--space-2)]">
-              <option :for={n <- 0..5} value={n} selected={n == 3}>{n}</option>
-            </select>
-            <span class="text-sm text-text-muted">Minimum number of new armies given each turn.</span>
-          </label>
-
-          <label class="flex items-center gap-[var(--space-2)]">
-            <input type="checkbox" name="reverse_attack_order" value="true" /> Reverse Attack Order
-          </label>
-
-          <label class="flex items-center gap-[var(--space-2)]">
-            <input type="checkbox" name="is_non_random" value="true" /> Non-Random Attacks
-          </label>
-
-          <label class="flex items-center gap-[var(--space-2)]">
-            <input type="checkbox" name="is_private" value="true" /> Private Invite Only
-          </label>
-
-          <Button.button type="submit" intent="primary">Create Game</Button.button>
-        </form>
+              <Button.button
+                type="submit"
+                class="w-full min-h-[var(--size-touch-target)] touch-manipulation"
+              >
+                Create Game
+              </Button.button>
+            </form>
+          </div>
+        </Card.card>
       </div>
     </.site_chrome>
     """

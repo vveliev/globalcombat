@@ -61,7 +61,7 @@ defmodule GlobalCombatWeb.GameLive.Lobby do
         :if={@view.viewer_number != nil}
         id="invite-form"
         phx-submit="invite"
-        class="flex gap-[var(--space-2)]"
+        class="flex items-end gap-[var(--space-2)]"
       >
         <Input.input
           id="invite-login"
@@ -71,7 +71,13 @@ defmodule GlobalCombatWeb.GameLive.Lobby do
           placeholder="Username or email"
           class="min-w-0"
         />
-        <Button.button id="invite-submit" type="submit">Invite</Button.button>
+        <Button.button
+          id="invite-submit"
+          type="submit"
+          class="mb-[var(--space-3)] min-h-[var(--size-touch-target)]"
+        >
+          Invite
+        </Button.button>
       </form>
     </div>
     """

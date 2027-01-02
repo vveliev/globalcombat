@@ -53,7 +53,7 @@ defmodule GlobalCombatWeb.AccountSessionControllerTest do
         )
 
       html = html_response(conn, 200)
-      assert html =~ "Bad Password"
+      assert html =~ "Login name or password is incorrect."
       assert html =~ ~s(id="login-error")
       assert html =~ ~s(role="alert")
       assert html =~ ~s(aria-describedby="login-error")
@@ -69,7 +69,7 @@ defmodule GlobalCombatWeb.AccountSessionControllerTest do
         )
 
       html = html_response(conn, 200)
-      assert html =~ "Bad Password"
+      assert html =~ "Login name or password is incorrect."
       assert html =~ ~s(value="#{account.name}")
     end
 

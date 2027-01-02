@@ -14,7 +14,14 @@
         </span>
       </:header>
 
-      <p :if={@error_message} class="text-danger mb-[var(--space-3)]">{@error_message}</p>
+      <.inline_message
+        :if={@error_message}
+        id="player-info-error"
+        intent="danger"
+        class="mb-[var(--space-4)]"
+      >
+        {@error_message}
+      </.inline_message>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-[var(--space-4)]">
         <StatCard.stat_card eyebrow="Signed Up" value={timespan_ago(@account.signed_up)} />
@@ -36,7 +43,7 @@
       <p :if={@games == []} class="text-text-muted">No games.</p>
       <.game_row :for={game <- @games} game={game} />
       <p :if={!@all_games?} class="mt-[var(--space-3)]">
-        <a href={~p"/Player-Info-#{@account.id}?AllGames=1"} class="hover:underline">View All</a>
+        <a href={~p"/Player-Info-#{@account.id}?AllGames=1"} class="text-primary hover:underline">View All</a>
       </p>
     </Card.card>
 
@@ -53,25 +60,35 @@
         <form method="post" action={~p"/Send-Message"} class="flex flex-col gap-[var(--space-3)]">
           <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
           <input type="hidden" name="AccountId" value={@account.id} />
-          <.input type="textarea" id="message" name="Message" value="" label="Message" rows="6" />
-          <Button.button type="submit">Send</Button.button>
+          <Input.input
+            type="textarea"
+            id="message"
+            name="Message"
+            value=""
+            label="Message"
+            rows="6"
+            required
+          />
+          <Button.button type="submit" class="self-start min-h-[var(--size-touch-target)]">
+            Send Message
+          </Button.button>
         </form>
       <% else %>
-        <a href={~p"/account/settings"} class="hover:underline">Modify your Account info.</a>
+        <a href={~p"/account/settings"} class="text-primary hover:underline">Modify your Account info.</a>
       <% end %>
 
-      <p :if={@viewer && @viewer.admin} class="mt-[var(--space-3)]">
+      <div :if={@viewer && @viewer.admin} class="mt-[var(--space-3)]">
         <form
           method="post"
           action={~p"/Player-Info-#{@account.id}/Disable"}
           onsubmit="return confirm('Are you sure you wish to disable this Player?')"
         >
           <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-          <button type="submit" class="text-danger hover:underline cursor-pointer">
+          <Button.button type="submit" intent="danger">
             Permanently Disable Player
-          </button>
+          </Button.button>
         </form>
-      </p>
+      </div>
     </Card.card>
 
     <Card.card :if={@logins}>
@@ -88,7 +105,10 @@
           <Table.tr :for={login <- @logins}>
             <Table.td>{timespan_ago(login.logged_in_at)}</Table.td>
             <Table.td>
-              <a href={~p"/IpAddresses?IPAddress=#{login.ipaddress}"} class="hover:underline">
+              <a
+                href={~p"/IpAddresses?IPAddress=#{login.ipaddress}"}
+                class="text-primary hover:underline"
+              >
                 {login.ipaddress}
               </a>
             </Table.td>
@@ -98,7 +118,10 @@
       </Table.table>
     </Card.card>
     <p :if={is_nil(@logins) && @viewer && @viewer.admin}>
-      <a href={~p"/Player-Info-#{@account.id}?ShowLoginHistory=1"} class="hover:underline">
+      <a
+        href={~p"/Player-Info-#{@account.id}?ShowLoginHistory=1"}
+        class="text-primary hover:underline"
+      >
         Login History
       </a>
     </p>

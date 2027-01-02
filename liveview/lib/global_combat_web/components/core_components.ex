@@ -223,7 +223,7 @@ defmodule GlobalCombatWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
+        <span class="inline-flex min-h-[var(--size-touch-target)] items-center gap-[var(--space-2)] text-sm text-text">
           <input
             type="checkbox"
             id={@id}
@@ -248,7 +248,7 @@ defmodule GlobalCombatWeb.CoreComponents do
     ~H"""
     <div class="fieldset mb-2">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-[var(--space-1)] block text-sm text-text-muted">{@label}</span>
         <select
           id={@id}
           name={@name}
@@ -273,7 +273,7 @@ defmodule GlobalCombatWeb.CoreComponents do
     ~H"""
     <div class="fieldset mb-2">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-[var(--space-1)] block text-sm text-text-muted">{@label}</span>
         <textarea
           id={@id}
           name={@name}
@@ -298,7 +298,7 @@ defmodule GlobalCombatWeb.CoreComponents do
     ~H"""
     <div class="fieldset mb-2">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-[var(--space-1)] block text-sm text-text-muted">{@label}</span>
         <input
           type={@type}
           name={@name}

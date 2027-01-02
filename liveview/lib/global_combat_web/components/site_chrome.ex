@@ -96,6 +96,27 @@ defmodule GlobalCombatWeb.Components.SiteChrome do
   end
 
   @doc """
+  The visible page heading for single-purpose pages (forms, errors, detail pages): kicker,
+  `<h1>`, optional lede. One component so those pages can't drift apart again; dashboard
+  pages (Home, Stats, Messages) keep the sr-only `page_title` plus their Card headers.
+  """
+  attr :title, :string, required: true
+  attr :kicker, :string, default: nil
+  attr :lede, :string, default: nil
+
+  def page_header(assigns) do
+    ~H"""
+    <header class="flex flex-col gap-[var(--space-2)]">
+      <GlobalCombatWeb.Components.Boutique.Kicker.kicker :if={@kicker}>
+        {@kicker}
+      </GlobalCombatWeb.Components.Boutique.Kicker.kicker>
+      <h1 class="heading-3">{@title}</h1>
+      <p :if={@lede} class="text-sm text-text-muted">{@lede}</p>
+    </header>
+    """
+  end
+
+  @doc """
   The site nav links, shared with `GameLive`'s players drawer below `lg:` —
   once `immersive` (and stage mode) hides this module's own topbar/sidebar
   copy there, the game screen's top strip has no room for the "Menu"
@@ -147,6 +168,8 @@ defmodule GlobalCombatWeb.Components.SiteChrome do
   # drift apart, and so `aria-current="page"` has a visual hook to land on.
   defp nav_link_class do
     [
+      # Taller below lg: so the "Menu" disclosure's links are 44px touch targets.
+      "flex min-h-[var(--size-touch-target)] items-center lg:min-h-0",
       "rounded-[var(--radius-sm)] px-[var(--space-2)] py-[var(--space-1)] text-left cursor-pointer",
       "hover:bg-surface-muted hover:underline",
       "aria-[current=page]:bg-surface-muted aria-[current=page]:font-semibold aria-[current=page]:text-text"

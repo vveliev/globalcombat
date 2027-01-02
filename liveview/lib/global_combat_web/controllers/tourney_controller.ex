@@ -56,7 +56,8 @@ defmodule GlobalCombatWeb.TourneyController do
     if admin?(conn) do
       render(conn, :new, changeset: Tourney.create_changeset(%Tourney{}, %{}))
     else
-      redirect(conn, to: "/")
+      # A real page, not a silent bounce to Home: the visitor followed a link here.
+      GlobalCombatWeb.ErrorHTML.not_found(conn)
     end
   end
 
@@ -123,6 +124,7 @@ defmodule GlobalCombatWeb.TourneyController do
   # across a redirect; every original action that sets it also renders `Index` directly).
   defp render_index(conn, tourney, message) do
     render(conn, :index,
+      page_title: tourney.name,
       tourney: tourney,
       message: message,
       bracket: Tourneys.bracket(tourney),

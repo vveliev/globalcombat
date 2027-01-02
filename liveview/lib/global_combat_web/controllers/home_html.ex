@@ -2,12 +2,14 @@ defmodule GlobalCombatWeb.HomeHTML do
   use GlobalCombatWeb, :html
 
   import GlobalCombatWeb.Components.SiteChrome, only: [site_chrome: 1]
+  import GlobalCombatWeb.Components.InlineMessage, only: [inline_message: 1]
   alias GlobalCombat.Accounts.Account
 
   alias GlobalCombatWeb.Components.Boutique.{
     Badge,
     Button,
     Card,
+    Input,
     LineChart,
     StatCard,
     StatusPill,
@@ -46,7 +48,7 @@ defmodule GlobalCombatWeb.HomeHTML do
   def account_link(assigns) do
     ~H"""
     <span class="inline-flex items-center gap-[var(--space-1)]">
-      <a href={~p"/Player-Info-#{@id}"} class="hover:underline">{@name}</a>
+      <a href={~p"/Player-Info-#{@id}"} class="text-primary hover:underline">{@name}</a>
       <button
         :if={@viewer_id && @viewer_id != @id}
         type="button"
@@ -74,7 +76,7 @@ defmodule GlobalCombatWeb.HomeHTML do
   def game_row(assigns) do
     ~H"""
     <div class="flex items-center gap-[var(--space-3)] py-[var(--space-2)] border-b border-divider last:border-b-0">
-      <a href={~p"/Game-#{@game.id}/"} class="font-semibold hover:underline">{@game.name}</a>
+      <a href={~p"/Game-#{@game.id}/"} class="font-semibold text-primary hover:underline">{@game.name}</a>
       <.game_status_pill game={@game} />
       <span :if={@game.status == :running} class="text-text-muted text-sm">Turn {@game.turn}</span>
       <span :if={@game.status == :open} class="text-text-muted text-sm">

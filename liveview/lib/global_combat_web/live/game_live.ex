@@ -76,6 +76,7 @@ defmodule GlobalCombatWeb.GameLive do
       {:ok,
        socket
        |> assign(:game_id, game_id)
+       |> assign(:page_title, "Game #{game_id}")
        |> assign(:chat_form, to_form(%{"text" => ""}))
        |> assign(:invite_login, "")
        |> assign(:selected_area, nil)

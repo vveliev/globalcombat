@@ -14,6 +14,9 @@ defmodule GlobalCombatWeb.Components.Boutique.Input do
   attr :field, Phoenix.HTML.FormField, default: nil
   attr :errors, :list, default: []
   attr :class, :any, default: nil
+  attr :options, :list, default: nil, doc: "for type=\"select\""
+  attr :prompt, :string, default: nil, doc: "for type=\"select\""
+  attr :checked, :any, default: nil, doc: "for type=\"checkbox\""
 
   attr :rest, :global,
     include:
@@ -26,7 +29,16 @@ defmodule GlobalCombatWeb.Components.Boutique.Input do
     # submit. Without a field, CoreComponents needs all three keys, nil or not.
     given = Map.take(assigns, [:id, :name, :value])
     given = if assigns.field, do: Map.reject(given, fn {_k, v} -> is_nil(v) end), else: given
-    assigns = assign(assigns, :given, given)
+
+    # select/checkbox-only attrs: forwarded only when set, since CoreComponents declares
+    # them without defaults.
+    extra =
+      assigns
+      |> Map.take([:options, :prompt, :checked])
+      |> Map.reject(fn {_k, v} -> is_nil(v) end)
+
+    assigns =
+      assign(assigns, given: Map.merge(given, extra), control_class: control_class(assigns))
 
     ~H"""
     <GlobalCombatWeb.CoreComponents.input
@@ -35,15 +47,25 @@ defmodule GlobalCombatWeb.Components.Boutique.Input do
       type={@type}
       field={@field}
       errors={@errors}
-      class={[
-        "w-full rounded-[var(--radius-sm)] border border-border bg-surface text-text",
-        "px-[var(--space-3)] py-[var(--space-2)] text-sm placeholder:text-text-muted",
-        "focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-focus-ring",
-        @class
-      ]}
+      class={@control_class}
       error_class="border-danger"
       {@rest}
     />
     """
+  end
+
+  defp control_class(%{type: "checkbox", class: class}),
+    do: ["size-5 shrink-0 accent-primary", class]
+
+  # `border-text-muted`, not `border-border`: the field fill equals the Card fill, so the
+  # border alone marks the control and needs 3:1 against it (WCAG 1.4.11); `--color-border`
+  # is ~1.3:1. The min-height makes every control a 44px touch target.
+  defp control_class(%{class: class}) do
+    [
+      "w-full min-h-[var(--size-touch-target)] rounded-[var(--radius-sm)] border border-text-muted bg-surface text-text",
+      "px-[var(--space-3)] py-[var(--space-2)] text-sm placeholder:text-text-muted",
+      "focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-focus-ring",
+      class
+    ]
   end
 end
