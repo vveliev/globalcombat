@@ -2,7 +2,7 @@ defmodule GlobalCombat.AccountsTest do
   use GlobalCombat.DataCase, async: true
 
   alias GlobalCombat.Accounts
-  alias GlobalCombat.Accounts.AccountLogin
+  alias GlobalCombat.Accounts.{Account, AccountLogin}
 
   import GlobalCombat.AccountsFixtures
 
@@ -109,6 +109,33 @@ defmodule GlobalCombat.AccountsTest do
       assert {:error, :bad_password} =
                Accounts.authenticate_account(account.name, "wrongpassword")
     end
+
+    test "rejects the stored PBKDF2 hash typed back in as the password, and keeps the row" do
+      account = account_fixture()
+
+      assert {:error, :bad_password} =
+               Accounts.authenticate_account(account.name, account.password)
+
+      assert Repo.get!(Account, account.id).password == account.password
+      assert {:ok, _} = Accounts.authenticate_account(account.name, valid_account_password())
+    end
+
+    test "rejects a stored legacy hash typed back in as the password" do
+      account = legacy_hashed_account_fixture(password: "oldhashedpw")
+      stored = Repo.get!(Account, account.id).password
+
+      assert {:error, :bad_password} = Accounts.authenticate_account(account.name, stored)
+      assert {:ok, _} = Accounts.authenticate_account(account.name, "oldhashedpw")
+    end
+
+    test "the reserved Computer account never logs in, even with its stored password" do
+      computer = Repo.get!(Account, Accounts.computer_account_id())
+
+      assert {:error, :not_found} =
+               Accounts.authenticate_account(computer.name, computer.password)
+
+      assert Repo.get!(Account, computer.id).password == computer.password
+    end
   end
 
   describe "record_login/2" do
@@ -178,6 +205,10 @@ defmodule GlobalCombat.AccountsTest do
       assert :error = Accounts.request_password_reset("nobody-here")
     end
 
+    test "the reserved Computer account cannot request a reset" do
+      assert :error = Accounts.request_password_reset(Accounts.computer_name())
+    end
+
     test "the token sets a new password exactly once" do
       account = account_fixture()
       {:ok, _, token} = Accounts.request_password_reset(account.email)
@@ -235,6 +266,13 @@ defmodule GlobalCombat.AccountsTest do
 
       assert {:ok, _updated} = Accounts.change_password(account, "plaintextpw", "newpassword1")
       assert {:ok, _} = Accounts.authenticate_account(account.name, "newpassword1")
+    end
+
+    test "does not accept the stored hash as the current password" do
+      account = account_fixture()
+
+      assert {:error, :bad_old_password} =
+               Accounts.change_password(account, account.password, "newpassword1")
     end
   end
 end

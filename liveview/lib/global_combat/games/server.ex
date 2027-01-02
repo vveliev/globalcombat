@@ -108,6 +108,11 @@ defmodule GlobalCombat.Games.Server do
     GenServer.call(via(game_id), {:join, account_id, name})
   end
 
+  @doc "Seats a bracket player in a tourney game, which `join/3` refuses (`{:error, :tourney_game}`)."
+  def seat_tourney_player(game_id, account_id, name) do
+    GenServer.call(via(game_id), {:join, account_id, name, :tourney_seat})
+  end
+
   @doc """
   Port of `GameController.Invite` + `Game.Invites`/`GameServer.PlayerInvited`.
   `account_id` must already be seated (matches the intended rule "a player can invite another
@@ -383,10 +388,19 @@ defmodule GlobalCombat.Games.Server do
     {:reply, {:playing, view}, state}
   end
 
-  def handle_call({:join, account_id, name}, _from, %{status: :lobby} = state) do
+  def handle_call({:join, account_id, name}, from, state),
+    do: handle_call({:join, account_id, name, :public}, from, state)
+
+  # `seat` is `:public` for a player clicking Join, `:tourney_seat` for bracket seeding
+  # (`seat_tourney_player/3`): a bracket game's seats belong to the bracket, never to whoever
+  # opens its URL first.
+  def handle_call({:join, account_id, name, seat}, _from, %{status: :lobby} = state) do
     cond do
       Enum.any?(state.players, fn {_n, p} -> p.account_id == account_id end) ->
         {:reply, {:error, :already_joined}, state}
+
+      seat == :public and Tourneys.tourney_game?(state.game_id) ->
+        {:reply, {:error, :tourney_game}, state}
 
       length(state.players) >= state.max_players ->
         {:reply, {:error, :full}, state}
@@ -404,7 +418,7 @@ defmodule GlobalCombat.Games.Server do
     end
   end
 
-  def handle_call({:join, _account_id, _name}, _from, state) do
+  def handle_call({:join, _account_id, _name, _seat}, _from, state) do
     {:reply, {:error, :already_started}, state}
   end
 

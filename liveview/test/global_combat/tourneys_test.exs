@@ -281,6 +281,27 @@ defmodule GlobalCombat.TourneysTest do
     end
   end
 
+  describe "bracket games are closed to outside joins" do
+    test "a stranger cannot take a later-round seat, and bracket lobbies are not listed" do
+      tourney = tourney_fixture(%{"initial_games" => 2})
+      {tourney, :started} = join_all(tourney, accounts(4))
+      final = tourney |> Tourneys.tourney_games() |> Enum.find(&(&1.round == 2))
+      stranger = account_fixture()
+
+      assert {:error, :tourney_game} =
+               GlobalCombat.Games.Live.join(final.game_id, stranger.id, stranger.name)
+
+      # A round-1 winner still advances into it through the bracket.
+      [first | _] = tourney |> Tourneys.tourney_games() |> Enum.filter(&(&1.round == 1))
+      [loser, winner] = first.game.game_players
+      Tourneys.finish_game(first.game_id, [{loser.account_id, 2}, {winner.account_id, 1}])
+
+      final = Repo.preload(Repo.reload!(final), [game: :game_players], force: true)
+      assert players_of(final) == MapSet.new([winner.account_id])
+      refute Enum.any?(Games.list_new_games(), &(&1.id == final.game_id))
+    end
+  end
+
   describe "single-elimination bracket advancement across three rounds" do
     test "winners advance round over round until the tourney finishes" do
       tourney = tourney_fixture(%{"initial_games" => 4, "game_size" => 2, "winners" => 1})

@@ -406,7 +406,7 @@ defmodule GlobalCombat.Tourneys do
   defp seat_all(tourney_game, seats) do
     Enum.reduce_while(seats, :ok, fn {account_id, name}, :ok ->
       with {:ok, _} <- Games.join(tourney_game.game, account_id),
-           {:ok, _} <- GamesLive.join(tourney_game.game.id, account_id, name) do
+           {:ok, _} <- GamesLive.seat_tourney_player(tourney_game.game.id, account_id, name) do
         {:cont, :ok}
       else
         error -> {:halt, error}

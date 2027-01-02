@@ -18,6 +18,7 @@ defmodule GlobalCombat.Accounts.Password do
   @derived_key_bytes 32
 
   @legacy_pepper "s&~D$L{a8_"
+  @legacy_stored_bytes 30
 
   @doc "Hashes `password`, returning an encoded string safe to store in `account.password`."
   def hash_password(password) when is_binary(password) do
@@ -53,8 +54,24 @@ defmodule GlobalCombat.Accounts.Password do
   def legacy_hash_matches?(password, stored) when is_binary(password) and is_binary(stored) do
     full = legacy_hash(password)
 
-    byte_size(stored) > 0 and byte_size(stored) <= byte_size(full) and
+    # Only the two lengths the legacy column held: a shorter prefix (say a 3-character
+    # plaintext row) would let any password whose hash happens to start that way log in.
+    byte_size(stored) in [@legacy_stored_bytes, byte_size(full)] and
       Plug.Crypto.secure_compare(binary_part(full, 0, byte_size(stored)), stored)
+  end
+
+  @doc """
+  True if `stored` looks like a hash rather than a legacy plaintext password: a PBKDF2 string
+  from `hash_password/1`, or a `varchar(30)`-truncated legacy hash. Such a value must never be
+  accepted when typed back in verbatim as the password.
+
+  shortcut: a legacy plaintext password that is exactly 30 Base64 characters is treated as a
+  hash and stops matching; its owner needs a reset. Upgrade by rehashing every plaintext row
+  once in a migration and dropping the plaintext branch.
+  """
+  def hash_shaped?(stored) when is_binary(stored) do
+    String.starts_with?(stored, "pbkdf2-sha256$") or
+      (byte_size(stored) == @legacy_stored_bytes and stored =~ ~r/\A[A-Za-z0-9+\/]+\z/)
   end
 
   defp encode(iterations, salt, hash) do
